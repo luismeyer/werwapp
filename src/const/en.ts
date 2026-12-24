@@ -34,11 +34,16 @@ export const EN: Translations = {
 		"If you are on an Iphone you have to deactivate the silent mode. Otherwise have you tried turning it off and on again?",
 	"support.play":
 		"To use this App you just have to click on either the moon or sun to change the current Phase. The music will change automatically",
+	"player.pause": "Pause music",
+	"player.resume": "Resume music",
+	"player.next": "Next song",
+	"player.progress": "Music progress",
 	"support.no": "I have no answer to this",
 	"support.screenlock":
 		"You can deactivate the automatic screenlock inside the settings. If the option is disabled your Browser currently doesn't support this feature.",
 	"game.load": "The first song is loading...",
 	"game.loadError": "Song could not be loaded. Please try again later",
+	"game.addPlayer": "Add player",
 	"game.start": "Start the game",
 	"song.title": "{{song}} by {{artist}}",
 	"reset.headline": "Are you sure?",

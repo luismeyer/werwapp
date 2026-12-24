@@ -6,6 +6,7 @@ import {
 } from "../../const/roles";
 
 export const GAME_KEY = "werwapp-game";
+export const MAX_PLAYERS = 99;
 
 export type PlayerRole = PlayerRoleDef & {
 	amount: number;
@@ -24,26 +25,31 @@ export type GameSate = {
 	currentRoleId?: string;
 };
 
-const Roles = RoleDefinitions.map((role) =>
-	role.type === "player" ? { ...role, amount: 1 } : role,
-);
+function createDefaultRoles(): Role[] {
+	return RoleDefinitions.map((role) =>
+		role.type === "player" ? { ...role, amount: 1 } : { ...role },
+	);
+}
 
 const GameStateDefault: GameSate = {
 	state: "setup",
 	phase: "day",
 	nightCount: 0,
 	isFading: false,
-	roles: Roles,
+	roles: createDefaultRoles(),
 	currentRoleId: undefined,
 };
 
-export const gameState = $state<GameSate>(GameStateDefault);
+export const gameState = $state<GameSate>({
+	...GameStateDefault,
+	roles: createDefaultRoles(),
+});
 
 export function resetGame() {
 	gameState.state = GameStateDefault.state;
 	gameState.phase = GameStateDefault.phase;
 	gameState.nightCount = GameStateDefault.nightCount;
-	gameState.roles = GameStateDefault.roles;
+	gameState.roles = createDefaultRoles();
 	gameState.currentRoleId = GameStateDefault.currentRoleId;
 	gameState.isFading = GameStateDefault.isFading;
 }
@@ -68,10 +74,69 @@ function serializeGameState() {
 	cookies.set(GAME_KEY, JSON.stringify(serializedGame));
 }
 
-export function parseGameState(raw: string) {
-	const serializedGameState: SerializedGameState = JSON.parse(raw);
+export function parseGameState(raw: string): SerializedGameState {
+	const fallback: SerializedGameState = {
+		state: "setup",
+		phase: "day",
+		isFading: false,
+		nightCount: 0,
+		roles: {},
+	};
 
-	return serializedGameState;
+	try {
+		const value: unknown = JSON.parse(raw);
+		if (!value || typeof value !== "object") return fallback;
+
+		const candidate = value as Partial<SerializedGameState>;
+		if (
+			(candidate.state !== "setup" &&
+				candidate.state !== "running" &&
+				candidate.state !== "finished") ||
+			(candidate.phase !== "day" && candidate.phase !== "night") ||
+			!Number.isSafeInteger(candidate.nightCount) ||
+			(candidate.nightCount as number) < 0 ||
+			!candidate.roles ||
+			typeof candidate.roles !== "object" ||
+			Array.isArray(candidate.roles)
+		) {
+			return fallback;
+		}
+
+		const roles: Record<string, number> = {};
+		let remainingPlayers = MAX_PLAYERS;
+
+		for (const role of RoleDefinitions) {
+			if (role.type !== "player") continue;
+
+			const amount = candidate.roles[role.id];
+			const validAmount =
+				typeof amount === "number" &&
+				Number.isSafeInteger(amount) &&
+				amount >= 0;
+			const boundedAmount = Math.min(
+				validAmount ? amount : 1,
+				remainingPlayers,
+			);
+
+			roles[role.id] = boundedAmount;
+			remainingPlayers -= boundedAmount;
+		}
+
+		return {
+			state: candidate.state,
+			phase: candidate.phase,
+			isFading: false,
+			nightCount: candidate.nightCount as number,
+			currentRoleId:
+				typeof candidate.currentRoleId === "string" &&
+				RoleDefinitions.some((role) => role.id === candidate.currentRoleId)
+					? candidate.currentRoleId
+					: undefined,
+			roles,
+		};
+	} catch {
+		return fallback;
+	}
 }
 
 export function deserializeGameState(raw: string) {
@@ -85,7 +150,8 @@ export function deserializeGameState(raw: string) {
 
 	for (const role of gameState.roles) {
 		if (role.type === "player") {
-			role.amount = serializedGameState.roles[role.id];
+			const amount = serializedGameState.roles[role.id];
+			role.amount = Number.isSafeInteger(amount) ? amount : 1;
 		}
 	}
 }

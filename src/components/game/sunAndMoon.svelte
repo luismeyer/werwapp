@@ -2,6 +2,7 @@
 import { startNextGamePhase } from "$lib/game";
 import { gameState } from "$lib/stores/game.svelte";
 import { getNextPlayer } from "$lib/stores/player.svelte";
+import { t } from "$lib/stores/translations.svelte";
 
 const nextPlayer = getNextPlayer();
 
@@ -29,7 +30,7 @@ const sunClass = $derived(
 </script>
 
 <div class="w-full h-full relative">
-	<button onmousedown={startNextGamePhase} {disabled}>
+	<button aria-label={t("night")} onclick={startNextGamePhase} {disabled}>
 		<svg
 			class={`icon ${disabledClass} ${moonClass} ${transitionClass}`}
 			xmlns="http://www.w3.org/2000/svg"
@@ -45,7 +46,7 @@ const sunClass = $derived(
 		</svg>
 	</button>
 
-	<button onmousedown={startNextGamePhase} {disabled}>
+	<button aria-label={t("day")} onclick={startNextGamePhase} {disabled}>
 		<svg
 			class={`icon ${disabledClass} ${sunClass} ${transitionClass}`}
 			xmlns="http://www.w3.org/2000/svg"

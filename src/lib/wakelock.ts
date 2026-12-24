@@ -19,7 +19,7 @@ export const requestWakeLock = async () => {
 	}
 
 	try {
-		return navigator.wakeLock.request("screen");
+		return await navigator.wakeLock.request("screen");
 	} catch (err) {
 		console.info(`Wakelock error: ${err}`);
 	}

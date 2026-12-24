@@ -8,7 +8,12 @@ import {
 	innocentRolesCount,
 	playerRoleRemovable,
 } from "$lib/roles.svelte";
-import { gameState, type PlayerRole, resetGame } from "$lib/stores/game.svelte";
+import {
+	gameState,
+	MAX_PLAYERS,
+	type PlayerRole,
+	resetGame,
+} from "$lib/stores/game.svelte";
 import { dayPlayer } from "$lib/stores/player.svelte";
 import { t } from "$lib/stores/translations.svelte";
 import RoleImage from "../components/role/image.svelte";
@@ -88,7 +93,7 @@ onMount(async () => {
 		<button
 			class="btn btn-primary m-1"
 			disabled={!playerRolesValid || !dayPlayer.ready}
-			onmousedown={() => {
+			onclick={() => {
 				gameState.state = 'running';
 
 				void dayPlayer.play();
@@ -101,7 +106,8 @@ onMount(async () => {
 
 		<button
 			class="btn btn-primary m-1"
-			onmousedown={() => {
+			aria-label={t('settings.reset')}
+			onclick={() => {
 				resetGame();
 			}}
 		>
@@ -109,7 +115,7 @@ onMount(async () => {
 		</button>
 
 		<details class="dropdown dropdown-end dropdown-top">
-			<summary class="btn btn-secondary m-1">
+			<summary class="btn btn-secondary m-1" aria-label={t('game.addPlayer')}>
 				<AddIcon />
 			</summary>
 
@@ -120,7 +126,9 @@ onMount(async () => {
 					<li>
 						<PlayerListItem
 							{role}
+							disabled={roleAmount >= MAX_PLAYERS}
 							onAdd={() => {
+								if (roleAmount >= MAX_PLAYERS) return;
 								role.amount = (role.amount ?? 0) + 1;
 							}}
 						/>

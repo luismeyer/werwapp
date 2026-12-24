@@ -3,6 +3,7 @@ import "../app.css";
 
 import { BookOpen, Play, Settings } from "@lucide/svelte";
 import type { Snippet } from "svelte";
+import { browser } from "$app/environment";
 import { goto } from "$app/navigation";
 import { page } from "$app/state";
 import { deserializeGameState, gameState } from "$lib/stores/game.svelte";
@@ -16,18 +17,20 @@ import type { LayoutData } from "./$types";
 
 const { data, children }: { data: LayoutData; children: Snippet } = $props();
 
-localeState.locale = data.locale;
+if (browser) {
+	localeState.locale = data.locale;
 
-if (data.wakelock) {
-	deserializeWakelockState(data.wakelock);
-}
+	if (data.wakelock) {
+		void deserializeWakelockState(data.wakelock);
+	}
 
-if (data.theme) {
-	deserializeThemeState(data.theme);
-}
+	if (data.theme) {
+		deserializeThemeState(data.theme);
+	}
 
-if (data.game) {
-	deserializeGameState(data.game);
+	if (data.game) {
+		deserializeGameState(data.game);
+	}
 }
 
 const tabs = [
@@ -52,22 +55,23 @@ const changeTab = (index: number) => {
 	goto(route);
 };
 
-registerSwipeGestures({
-	handleLeft: () => {
-		if (activeTab >= 2) {
-			return;
-		}
+if (browser)
+	registerSwipeGestures({
+		handleLeft: () => {
+			if (activeTab >= 2) {
+				return;
+			}
 
-		changeTab(activeTab + 1);
-	},
-	handleRight: () => {
-		if (activeTab <= 0) {
-			return;
-		}
+			changeTab(activeTab + 1);
+		},
+		handleRight: () => {
+			if (activeTab <= 0) {
+				return;
+			}
 
-		changeTab(activeTab - 1);
-	},
-});
+			changeTab(activeTab - 1);
+		},
+	});
 
 const currentTheme = $derived(
 	themeState.autoSwitching && gameState.phase === "day"
@@ -85,7 +89,7 @@ const currentTheme = $derived(
 <div class="navigation theme bg-current">
 	<button
 		class="theme text-primary"
-		onmousedown={() => changeTab(0)}
+		onclick={() => changeTab(0)}
 		class:active={activeTab === 0}
 		aria-label="narrator"
 	>
@@ -94,7 +98,7 @@ const currentTheme = $derived(
 
 	<button
 		class="theme text-primary"
-		onmousedown={() => changeTab(1)}
+		onclick={() => changeTab(1)}
 		class:active={activeTab === 1}
 		aria-label="game"
 	>
@@ -103,7 +107,7 @@ const currentTheme = $derived(
 
 	<button
 		class="theme text-primary"
-		onmousedown={() => changeTab(2)}
+		onclick={() => changeTab(2)}
 		class:active={activeTab === 2}
 		aria-label="settings"
 	>

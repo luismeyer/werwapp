@@ -11,7 +11,7 @@ import { t } from "$lib/stores/translations.svelte";
 			aria-label={t(l)}
 			class="tab flex-1"
 			checked={localeState.locale === l}
-			onmousedown={() => (localeState.locale = l)}
+			onclick={() => (localeState.locale = l)}
 	/>
 	{/each}
 </div>

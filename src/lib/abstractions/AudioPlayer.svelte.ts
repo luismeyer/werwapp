@@ -1,5 +1,5 @@
 import type { Song } from "../song";
-import { showSongToast } from "../stores/toast.svelte";
+import { showErrorToast, showSongToast } from "../stores/toast.svelte";
 import { type AudioInterface, createAudio } from "./audio";
 import type { SongRepository } from "./SongRepository";
 
@@ -10,6 +10,7 @@ export class AudioPlayer {
 
 	private nextAudio?: string;
 	private nextSong?: Song;
+	private transitioning = false;
 	public nextReady = $state(false);
 
 	public playing = $state(false);
@@ -69,62 +70,104 @@ export class AudioPlayer {
 	}
 
 	private async loadAudio(url: string) {
-		return fetch(url)
-			.then((res) => res.blob())
-			.then((blob) => window.URL.createObjectURL(blob));
+		const response = await fetch(url);
+
+		if (!response.ok) {
+			throw new Error(`Unable to load audio (${response.status})`);
+		}
+
+		const blob = await response.blob();
+		return window.URL.createObjectURL(blob);
 	}
 
 	private async loadNextSong() {
-		const song = await this.songRepository.getSong();
-
 		this.nextReady = false;
 
-		const src = await this.loadAudio(song.songUrl);
+		try {
+			const song = await this.songRepository.getSong();
+			const src = await this.loadAudio(song.songUrl);
 
-		this.nextAudio = src;
-		this.nextSong = song;
-		this.nextReady = true;
+			this.nextAudio = src;
+			this.nextSong = song;
+			this.nextReady = true;
+		} catch {
+			this.nextAudio = undefined;
+			this.nextSong = undefined;
+		}
 	}
 
 	public async loadSong() {
-		const song = this.nextSong ?? (await this.songRepository.getSong());
-
 		this.ready = false;
+		let src: string | undefined;
 
-		const src = this.nextAudio ?? (await this.loadAudio(song.songUrl));
+		try {
+			const song = this.nextSong ?? (await this.songRepository.getSong());
+			const audioSrc = this.nextAudio ?? (await this.loadAudio(song.songUrl));
+			src = audioSrc;
+			const previousSrc = this.audio.src;
+			this.nextSong = undefined;
+			this.nextAudio = undefined;
+			this.nextReady = false;
 
-		this.audio.src = src;
-		this.audio.load();
+			await new Promise<void>((resolve, reject) => {
+				const cleanup = () => {
+					this.audio.removeEventListener("canplay", handleCanPlay);
+					this.audio.removeEventListener("error", handleError);
+				};
 
-		return new Promise((resolve, reject) => {
-			this.audio.oncanplay = () => {
-				this.song = song;
-				this.ready = true;
+				const handleCanPlay = () => {
+					cleanup();
+					this.song = song;
+					this.ready = true;
+					void this.loadNextSong();
+					resolve();
+				};
 
-				void this.loadNextSong();
+				const handleError = () => {
+					cleanup();
+					reject(new Error(`Unable to play audio: ${song.title}`));
+				};
 
-				resolve(true);
-			};
-
-			this.audio.onerror = (error) => {
-				this.ready = false;
-
-				reject(error);
-			};
-		});
+				this.audio.addEventListener("canplay", handleCanPlay, { once: true });
+				this.audio.addEventListener("error", handleError, { once: true });
+				this.audio.src = audioSrc;
+				this.audio.load();
+				if (previousSrc.startsWith("blob:")) {
+					window.URL.revokeObjectURL(previousSrc);
+				}
+			});
+		} catch {
+			this.ready = false;
+			this.playing = false;
+			if (src?.startsWith("blob:")) {
+				window.URL.revokeObjectURL(src);
+			}
+			showErrorToast();
+		}
 	}
 
 	public async play() {
-		if (!this.song) {
+		if (!this.ready) {
 			await this.loadSong();
 		}
+		if (!this.ready) return;
 
-		showSongToast(this.song);
-		await this.audio.play();
+		try {
+			await this.audio.play();
+			showSongToast(this.song);
+		} catch {
+			this.playing = false;
+			showErrorToast();
+		}
 	}
 
-	public resume() {
-		this.audio.play();
+	public async resume() {
+		try {
+			await this.audio.play();
+		} catch {
+			this.playing = false;
+			showErrorToast();
+		}
 	}
 
 	public pause() {
@@ -139,11 +182,15 @@ export class AudioPlayer {
 	}
 
 	public async next() {
-		this.stop();
+		if (this.transitioning) return;
 
-		await this.loadSong();
-
-		this.play();
+		this.transitioning = true;
+		try {
+			this.stop();
+			await this.play();
+		} finally {
+			this.transitioning = false;
+		}
 	}
 
 	public get volume() {

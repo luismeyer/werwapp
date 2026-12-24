@@ -27,7 +27,7 @@ const title =
 			<div class="w-full mt-3 grid grid-flow-col gap-4">
 				{#if prevRole && gameState.state !== 'running'}
 					<button
-						onmousedown={() => (gameState.currentRoleId = prevRole.id)}
+						onclick={() => (gameState.currentRoleId = prevRole.id)}
 						class="btn btn-secondary w-full"
 					>
 						{t('narrator.prev')}
@@ -37,7 +37,7 @@ const title =
 				{#if gameState.state !== 'running' || gameState.phase === role.name}
 					<button
 						class="btn btn-secondary w-full"
-						onmousedown={() => (gameState.currentRoleId = nextRole.id)}
+						onclick={() => (gameState.currentRoleId = nextRole.id)}
 					>
 						{t('narrator.next')}
 					</button>
@@ -45,7 +45,7 @@ const title =
 			</div>
 
 			{#if gameState.state === 'running' && gameState.phase !== role.name}
-				<button class="btn btn-secondary w-full" onmousedown={startNextGamePhase}>
+				<button class="btn btn-secondary w-full" onclick={startNextGamePhase}>
 					{t('narrator.music.button')}
 				</button>
 			{/if}

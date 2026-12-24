@@ -32,7 +32,7 @@ const reset = () => {
 	<!-- Reset item -->
 
 	<div class="cursor-pointer flex flex-col items-center gap-1">
-		<button onmousedown={reset} class="btn btn-primary" aria-labelledby="reset-label">
+		<button onclick={reset} class="btn btn-primary" aria-labelledby="reset-label">
 			<RotateCcw />
 		</button>
 

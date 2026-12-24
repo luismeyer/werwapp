@@ -33,10 +33,15 @@ export type Translations = {
 	"support.welcome": string;
 	"support.sound": string;
 	"support.play": string;
+	"player.pause": string;
+	"player.resume": string;
+	"player.next": string;
+	"player.progress": string;
 	"support.no": string;
 	"support.screenlock": string;
 	"game.load": string;
 	"game.loadError": string;
+	"game.addPlayer": string;
 	"game.start": string;
 	"song.title": string;
 	"reset.headline": string;
