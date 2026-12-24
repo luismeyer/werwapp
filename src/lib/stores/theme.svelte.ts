@@ -1,5 +1,5 @@
 import { cookies } from "$lib/cookies";
-import type { Themes } from "../../const/themes";
+import { Themes } from "../../const/themes";
 
 export type Theme = (typeof Themes)[number];
 
@@ -20,11 +20,27 @@ export type ThemeState = {
 export const themeState = $state<ThemeState>(ThemeStateDefault);
 
 export function deserializeThemeState(raw: string) {
-	const serializedGameState: ThemeState = JSON.parse(raw);
+	try {
+		const value: unknown = JSON.parse(raw);
+		if (!value || typeof value !== "object") return;
 
-	themeState.autoSwitching = serializedGameState.autoSwitching;
-	themeState.lightTheme = serializedGameState.lightTheme;
-	themeState.darkTheme = serializedGameState.darkTheme;
+		const serialized = value as Partial<ThemeState>;
+		const isTheme = (theme: unknown): theme is Theme =>
+			typeof theme === "string" &&
+			(Themes as readonly string[]).includes(theme);
+
+		if (typeof serialized.autoSwitching === "boolean") {
+			themeState.autoSwitching = serialized.autoSwitching;
+		}
+		if (isTheme(serialized.lightTheme)) {
+			themeState.lightTheme = serialized.lightTheme;
+		}
+		if (isTheme(serialized.darkTheme)) {
+			themeState.darkTheme = serialized.darkTheme;
+		}
+	} catch {
+		// Ignore malformed persisted preferences and keep the defaults.
+	}
 }
 
 $effect.root(() => {

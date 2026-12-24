@@ -15,13 +15,13 @@ const { role, onImageClick, onIndicatorClick, indicatorDisabled }: Props =
 <div class="indicator">
 	<button
 		disabled={indicatorDisabled}
-		onmousedown={onIndicatorClick}
+		onclick={onIndicatorClick}
 		class="indicator-item badge badge-secondary w-6 h-6"
 	>
 		{role.amount}
 	</button>
 
-	<button onmousedown={onImageClick} class="avatar" aria-label="role image">
+	<button onclick={onImageClick} class="avatar" aria-label={role.name}>
 		<div class="rounded w-24 border">
 			<img alt="{role.name} character image" src={role.image} />
 		</div>

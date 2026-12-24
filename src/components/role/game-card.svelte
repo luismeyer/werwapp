@@ -41,7 +41,7 @@ const title = $derived(
 		<div class="w-full mt-3 grid grid-flow-col gap-4">
 			{#if prevRole}
 				<button
-					onmousedown={() => (gameState.currentRoleId = prevRole.id)}
+					onclick={() => (gameState.currentRoleId = prevRole.id)}
 					class="btn btn-secondary w-full"
 				>
 					{t('narrator.prev')}
@@ -54,7 +54,7 @@ const title = $derived(
 				{/if}
 
 				<button
-					onmousedown={() => (gameState.currentRoleId = nextRole.id)}
+					onclick={() => (gameState.currentRoleId = nextRole.id)}
 					class="btn btn-secondary w-full"
 				>
 					{t('narrator.next')}

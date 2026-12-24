@@ -24,7 +24,7 @@ export const DE: Translations = {
 	"settings.support": "Hilfe bitte!",
 	"settings.about.label": "Du willst mehr wissen?",
 	"settings.about.button": "Über Werwapp",
-	"settings.reset": "Spiel zurücksetzten",
+	"settings.reset": "Spiel zurücksetzen",
 	"settings.wakelock": "Deaktiviere die automatische Bildschirmsperre",
 	en: "Englisch",
 	de: "Deutsch",
@@ -36,12 +36,17 @@ export const DE: Translations = {
 		"Wenn du ein Iphone hast, musst du den Stummmodus deaktivieren. Ansonsten: hast du versucht, dein Gerät neu zu start?",
 	"support.play":
 		"Um zu spielen musst du nur entweder auf den Mond oder die Sonne klicken, um die aktuelle Phase zu ändern. Dann wechselt die Musik automatisch",
+	"player.pause": "Musik pausieren",
+	"player.resume": "Musik fortsetzen",
+	"player.next": "Nächstes Lied",
+	"player.progress": "Musikwiedergabe",
 	"support.no": "Darauf habe ich keine Antwort",
 	"support.screenlock":
 		"Du kannst die automatische Bildschirmsperre in den Einstellungen deaktivieren. Wenn die Option deaktiviert ist, dann unterstützt dein Browser diese Funktion leider nicht.",
 	"game.load": "Der erste Song wird geladen...",
 	"game.loadError":
 		"Song konnte nicht geladen werden. Bitte versuche es später erneut",
+	"game.addPlayer": "Spieler hinzufügen",
 	"game.start": "Starte das Spiel",
 	"song.title": "{{song}} von {{artist}}",
 	"reset.headline": "Bist du dir sicher?",

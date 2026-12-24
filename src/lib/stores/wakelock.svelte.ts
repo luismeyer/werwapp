@@ -26,13 +26,24 @@ function serializeWakelockState() {
 }
 
 export async function deserializeWakelockState(raw: string) {
-	const serialized: SerializedWakeLockState = JSON.parse(raw);
+	try {
+		const value: unknown = JSON.parse(raw);
+		if (!value || typeof value !== "object") return;
 
-	wakeLockState.enabled = serialized.enabled;
-	wakeLockState.supported = serialized.supported;
+		const serialized = value as Partial<SerializedWakeLockState>;
+		const supported = wakelockAvailable();
+		wakeLockState.supported = supported;
+		wakeLockState.enabled = false;
 
-	if (serialized.enabled) {
-		wakeLockState.wakeLockSentinel = await requestWakeLock();
+		if (supported && serialized.enabled === true) {
+			const sentinel = await requestWakeLock();
+			if (sentinel) {
+				wakeLockState.wakeLockSentinel = sentinel;
+				wakeLockState.enabled = true;
+			}
+		}
+	} catch {
+		// Ignore malformed cookies and unavailable browser wake-lock permissions.
 	}
 }
 

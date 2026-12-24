@@ -20,7 +20,7 @@ export const load: LayoutServerLoad = ({ cookies, route, untrack }) => {
 				route.id !== "/narrator" &&
 				route.id !== "/settings"
 			) {
-				redirect(301, "/game");
+				redirect(307, "/game");
 			}
 
 			if (
@@ -29,7 +29,7 @@ export const load: LayoutServerLoad = ({ cookies, route, untrack }) => {
 				route.id !== "/narrator" &&
 				route.id !== "/settings"
 			)
-				redirect(301, "/");
+				redirect(307, "/");
 		}
 	});
 
